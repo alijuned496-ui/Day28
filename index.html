@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#100821">
+<title>DAY 28 — BORAHAE: THE BTS WORLD TOUR 💜</title>
+<style>
+:root{--purple:#a77bff;--pink:#f2b6e8;--gold:#f6d58b;--ink:#100821}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090511;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+#stage{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle,#32165b,#090511 70%);z-index:20;text-align:center;padding:24px}
+#loading h1{font-family:Georgia,serif;letter-spacing:.12em;color:#e7d5ff;font-size:clamp(24px,6vw,44px)}
+#loading p{color:#d6c6e9;font-size:13px}
+#loading button,.btn{border:1px solid #b99aff;background:linear-gradient(135deg,#7040b8,#3c1b68);color:white;border-radius:999px;padding:12px 18px;font-weight:700;letter-spacing:.04em}
+#loading button{margin-top:12px}
+.hidden{display:none!important}
+.panel{position:fixed;z-index:5;background:linear-gradient(145deg,rgba(25,12,44,.88),rgba(12,7,24,.78));border:1px solid rgba(202,168,255,.28);backdrop-filter:blur(12px);border-radius:16px;box-shadow:0 10px 35px #0006}
+#top{top:12px;left:12px;right:12px;padding:10px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font: bold 13px Georgia,serif;letter-spacing:.12em;color:#e7d5ff}
+#actName{font-size:12px;color:#f4d9ff;text-align:right}
+#controls{left:12px;right:12px;bottom:12px;padding:10px;display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.btn{font-size:11px;padding:10px 13px;cursor:pointer}
+.btn.secondary{background:#1b1030;border-color:#7757a5}
+.btn.gold{background:linear-gradient(135deg,#8b632b,#493014);border-color:#e4c17b}
+.btn:active{transform:scale(.97)}
+#hint{position:fixed;left:50%;bottom:94px;transform:translateX(-50%);z-index:4;color:#eee0ff;background:#170d2dcc;border:1px solid #8f70bb66;border-radius:30px;padding:8px 13px;font-size:11px;white-space:nowrap;text-align:center}
+#ticket,#letter,#photoPanel,#help{position:fixed;z-index:10;inset:0;display:grid;place-items:center;background:#080411d9;padding:18px}
+.modal{width:min(520px,100%);max-height:90vh;overflow:auto;padding:25px 22px;border-radius:22px;text-align:center;background:linear-gradient(155deg,#321953,#140b24 72%);border:1px solid #c5a0ff66;box-shadow:0 20px 80px #000b}
+.modal h2{font:normal clamp(25px,6vw,38px) Georgia,serif;color:#f0dcff;margin:5px 0 12px}
+.modal p{color:#e4d8ef;line-height:1.65;font-size:14px}
+.ticketline{height:1px;background:linear-gradient(90deg,transparent,#d7b6ff,transparent);margin:18px 0}
+#letterText{white-space:pre-wrap;text-align:left;font:16px/1.8 Georgia,serif;color:#f6eaff}
+#photoPreview{width:100%;border-radius:12px;border:1px solid #c9a7ff66}
+#mobileTip{font-size:11px;color:#cdb9e5}
+#progress{height:4px;background:#ffffff22;border-radius:4px;overflow:hidden;flex:1;min-width:65px}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#a77bff,#f5c8ee)}
+#cameraLabel{font-size:10px;color:#cdb9e5}
+#navPad{position:fixed;z-index:6;left:14px;bottom:82px;display:grid;grid-template-columns:42px 42px 42px;grid-template-rows:42px 42px;gap:5px;touch-action:none}
+.navKey{border:1px solid #c8a6ff88;background:#1b1030dd;color:#f4eaff;border-radius:12px;font-size:18px;font-weight:800;backdrop-filter:blur(8px);touch-action:none}
+.navKey:active{background:#7548a9}
+#navLabel{position:fixed;z-index:6;left:14px;bottom:174px;color:#e5d7f8;background:#160d27bb;padding:5px 9px;border-radius:20px;font-size:9px;letter-spacing:.12em}
+#orientation{display:none;position:fixed;inset:0;z-index:50;background:radial-gradient(circle,#32165b,#090511 75%);align-items:center;justify-content:center;text-align:center;padding:28px}
+#orientation .rotateIcon{font-size:54px;display:block;margin-bottom:14px}
+#orientation strong{font:26px Georgia,serif;color:#f0ddff}
+#orientation p{color:#d8c9e9;line-height:1.6;font-size:13px;max-width:300px}
+@media (orientation:portrait){#orientation{display:flex}}
+@media(max-width:700px){
+ #top{top:7px;left:7px;right:7px;padding:7px 9px}
+ .brand{font-size:10px}
+ #actName{font-size:10px}
+ #controls{left:7px;right:7px;bottom:6px;gap:4px;padding:6px;justify-content:flex-end}
+ .btn{padding:8px 9px;font-size:9px}
+ #hint{bottom:66px;left:50%;font-size:9px;max-width:55vw;white-space:normal}
+ #navPad{left:8px;bottom:67px;grid-template-columns:36px 36px 36px;grid-template-rows:36px 36px}
+ .navKey{font-size:15px;border-radius:10px}
+ #navLabel{left:8px;bottom:146px;font-size:8px}
+ .modal{max-height:84vh;padding:18px}
+}
+
+#musicDock{position:fixed;z-index:7;right:12px;bottom:76px;width:min(270px,34vw);background:#10091ddd;border:1px solid #b99aff88;border-radius:15px;padding:8px;backdrop-filter:blur(10px);box-shadow:0 8px 30px #0008}
+#musicTitle{font-size:10px;letter-spacing:.12em;color:#dfcaff;margin:0 0 6px}
+#ytPlayer{width:100%;aspect-ratio:16/9;border:0;border-radius:9px;background:#090511;display:block}#musicDock iframe{width:100%;height:auto;aspect-ratio:16/9;border:0;border-radius:9px}
+#musicControls{display:flex;gap:5px;align-items:center;margin-top:6px}
+#musicControls button{flex:1;min-width:0;padding:7px 5px;font-size:9px}
+#musicNow{font-size:10px;color:#f4eaff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:2}
+#playerHint{font-size:9px;color:#cbb8df;margin-top:5px;line-height:1.35}
+#playerHud{position:fixed;z-index:6;left:50%;bottom:15px;transform:translateX(-50%);font-size:9px;letter-spacing:.12em;color:#f1e5ff;background:#130a24c9;border:1px solid #b99aff55;border-radius:20px;padding:6px 12px;white-space:nowrap}
+#navPad{touch-action:none}
+@media(max-width:700px){
+ #musicDock{right:7px;bottom:64px;width:min(190px,39vw);padding:6px}
+ #musicTitle{font-size:8px}#musicControls button{font-size:8px;padding:6px 3px}
+ #playerHint{font-size:8px}
+ #playerHud{bottom:7px;font-size:8px}
+}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="orientation"><div><span class="rotateIcon">📱 ↻</span><strong>TURN YOUR SCREEN SIDEWAYS</strong><p>BORAHAE is designed as a wide-screen stadium experience. Rotate your phone to landscape to enter the concert.</p></div></div>
+<div id="loading">
+ <div><div style="font-size:42px">💜</div><h1>BORAHAE</h1><p>Preparing your little corner of the universe...</p><button id="startLoad">ENTER THE WORLD TOUR</button><p style="max-width:340px;margin:18px auto 0">A lightweight, original fan-made 3D experience. Internet is needed to load the 3D engine.</p></div>
+</div>
+<div id="top" class="panel hidden">
+ <div><div class="brand">BORAHAE · ANSHIKA 💜</div><div id="cameraLabel">CAMERA · FULL STADIUM</div></div>
+ <div style="display:flex;align-items:center;gap:9px;min-width:130px"><div id="progress"><div id="bar"></div></div><div id="actName">WELCOME</div></div>
+</div>
+<div id="hint" class="hidden">Explore the stadium · drag to look · use the movement pad to walk</div>
+<div id="navLabel" class="hidden">WALK AROUND</div>
+<div id="playerHud" class="hidden">THIRD-PERSON EXPLORATION · DRAG TO TURN · ARROWS TO WALK</div>
+<div id="musicDock" class="hidden">
+ <div id="musicTitle">💜 OFFICIAL BTS CONCERT PLAYLIST</div>
+ <div id="ytPlayer"></div>
+ <div id="musicControls"><button class="btn" id="musicPlay">PLAY MUSIC ▶</button><button class="btn secondary" id="musicPrev">◀</button><button class="btn secondary" id="musicNext">▶</button></div>
+ <button class="btn secondary hidden" id="musicOpen" style="width:100%;margin-top:5px">OPEN THIS SONG ON YOUTUBE ↗</button>
+ <div id="musicNow">Ready when you are</div>
+ <div id="playerHint">Tap PLAY MUSIC once to start. Songs continue in order when each official video ends.</div>
+</div>
+<div id="navPad" class="hidden"><button class="navKey" data-move="forward" style="grid-column:2;grid-row:1">▲</button><button class="navKey" data-move="left" style="grid-column:1;grid-row:2">◀</button><button class="navKey" data-move="back" style="grid-column:2;grid-row:2">▼</button><button class="navKey" data-move="right" style="grid-column:3;grid-row:2">▶</button></div>
+<div id="controls" class="panel hidden">
+ <button class="btn secondary" id="free">FREE VIEW</button>
+ <button class="btn secondary" id="cinema">CINEMATIC</button>
+ <button class="btn secondary" id="prev">◀</button>
+ <button class="btn" id="next">NEXT ACT ▶</button>
+ <button class="btn secondary" id="bomb">LIGHTSTICK: PURPLE</button>
+ <button class="btn secondary" id="views">CAMERA: FULL</button>
+ <button class="btn gold" id="pause">PAUSE</button>
+ <button class="btn secondary" id="helpBtn">HELP</button>
+</div>
+<div id="ticket" class="hidden"><div class="modal">
+ <div style="font-size:38px">🎟️💜</div><div style="font:12px system-ui;letter-spacing:.22em;color:#d9baff">YOUR EXCLUSIVE CONCERT PASS</div>
+ <h2>THE BTS WORLD TOUR</h2><div class="ticketline"></div>
+ <p><b>GUEST OF HONOUR</b><br><span style="font:26px Georgia,serif;color:#f7d9f0">ANSHIKA</span></p>
+ <p>Seven stars. One purple ocean. A little universe made just for you.</p>
+ <div class="ticketline"></div><p style="font-size:11px;letter-spacing:.16em">DAY 28 · BORAHAE FOREVER</p>
+ <button class="btn" id="enter">ENTER THE STADIUM 💜</button>
+ </div></div>
+<div id="help" class="hidden"><div class="modal"><h2>A tiny concert guide</h2><p>Designed for landscape. Drag to look around and pinch to zoom. Walk in third-person view with the on-screen arrows, or use WASD / arrow keys. Drag the scene left/right to turn your visitor avatar. Use the official BTS playlist player to start music; videos continue one by one. The seven on-stage figures are original stylized fan-made 3D avatars; the official BTS music videos play in the concert screen.</p><p>The lightstick button cycles through purple, wave, ocean and hearts. Pause, replay or skip acts whenever you like.</p><p>For a keepsake, use CAPTURE MOMENT at the finale. This saves the rendered stadium view as an image.</p><button class="btn" id="closeHelp">GOT IT 💜</button></div></div>
+<div id="photoPanel" class="hidden"><div class="modal"><div style="font-size:32px">📸</div><h2>BORAHAE — ANSHIKA</h2><p>This is your concert moment. Keep it close. 💜</p><img id="photoPreview" alt="Your concert keepsake"><p><button class="btn" id="savePhoto">SAVE PHOTO</button> <button class="btn secondary" id="closePhoto">CLOSE</button></p><button class="btn gold" id="toLetter">ONE LAST THING…</button></div></div>
+<div id="letter" class="hidden"><div class="modal"><div style="font-size:34px">💌</div><h2>For Anshikaaa!!</h2><div id="letterText">Anshikaaa!!
+
+I hope u had the tiniest little feeling of what it might be like to experience a BTS concert.
+
+I know how much BTS means to u, and I hope u never lose that part of yourself that finds happiness in the things u love.
+
+Keep loving ur music, keep chasing ur dreams, keep discovering new things nd never feel like u have to outgrow the things that make u happy.
+
+And whenever life gets a little too loud, I hope u always find something that brings u back to urself.
+
+BORAHAEEEE 💜
+
+Borahae, Anshikaaa!!</div><div class="ticketline"></div><button class="btn" id="replay">REPLAY THE CONCERT 💜</button></div></div>
+<script>
+window.__day28ModuleStarted = false;
+window.addEventListener('error', function () {
+  const note = document.getElementById('loadNote');
+  if (note && !window.__day28ModuleStarted) {
+    note.textContent = 'The 3D engine could not load. Check your internet connection, then reopen this file in Chrome.';
+  }
+});
+setTimeout(function () {
+  const note = document.getElementById('loadNote');
+  if (note && !window.__day28ModuleStarted) {
+    note.textContent = 'Still loading? Make sure Chrome has internet access, then reload the page.';
+  }
+}, 9000);
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+window.__day28ModuleStarted = true;
+
+const $=id=>document.getElementById(id);
+let renderer,scene,camera,orbit,clock,showStarted=false,paused=false,cinematic=false,act=0,lightMode=1,view=5,elapsed=0,raf=0;
+const ACTS=[
+ {name:'THE OPENING',duration:180,color:0x8d5cff,desc:'The lights are coming on…'},
+ {name:'THE PURPLE ENERGY',duration:180,color:0x9a55ff,desc:'A whole stadium glowing purple.'},
+ {name:'THE HAPPINESS',duration:180,color:0xff8dd4,desc:'A little colour, a little joy.'},
+ {name:'THE EMOTIONS',duration:180,color:0x5677ff,desc:'A quiet moment beneath the stars.'},
+ {name:'GOLDEN MOMENT',duration:180,color:0xffc45e,desc:'A special solo spotlight.'},
+ {name:'THE FINALE',duration:120,color:0xb58aff,desc:'Seven stars. One purple ocean.'}
+];
+const cameraSpots=[
+ {name:'ENTRANCE',pos:[0,18,62],target:[0,7,0]},
+ {name:'VIP FRONT ROW',pos:[0,7,29],target:[0,7,-12]},
+ {name:'MAIN STAGE',pos:[0,13,28],target:[0,7,-23]},
+ {name:'RUNWAY',pos:[0,8,10],target:[0,5,-5]},
+ {name:'ELEVATED AUDIENCE',pos:[28,24,22],target:[0,5,-8]},
+ {name:'FULL STADIUM',pos:[0,42,76],target:[0,7,-5]},
+ {name:'BACKSTAGE',pos:[0,9,-43],target:[0,6,-23]},
+ {name:'UPPER DECK',pos:[34,31,48],target:[0,8,-7]}
+];
+function mat(color,rough=.65,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
+function box(parent,w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
+function cylinder(parent,rt,rb,h,x,y,z,m,seg=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m);o.position.set(x,y,z);parent.add(o);return o}
+function sphere(parent,r,x,y,z,m,seg=10){const o=new THREE.Mesh(new THREE.SphereGeometry(r,seg,8),m);o.position.set(x,y,z);parent.add(o);return o}
+let lights=[],performers=[],audienceInstances=[],heartParticles,confetti,lightInstances;
+const WORLD_SCALE=1.45;
+let visitor,visitorYaw=0,draggingLook=false,lastPointerX=0,playerMoving=false;
+function build(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x090512);scene.fog=new THREE.FogExp2(0x10091d,.008);
+ camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,300);camera.position.set(...cameraSpots[5].pos.map(v=>v*WORLD_SCALE));camera.lookAt(...cameraSpots[5].target.map(v=>v*WORLD_SCALE));
+ renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+ $('stage').appendChild(renderer.domElement);
+ // Attach touch-look listeners only after the WebGL canvas exists.
+ renderer.domElement.addEventListener('pointerdown',e=>{if(showStarted&&!cinematic){draggingLook=true;lastPointerX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId)}});
+ renderer.domElement.addEventListener('pointermove',e=>{if(draggingLook&&!cinematic){const dx=e.clientX-lastPointerX;lastPointerX=e.clientX;visitorYaw-=dx*.006;followVisitor(false)}});
+ renderer.domElement.addEventListener('pointerup',()=>draggingLook=false);
+ renderer.domElement.addEventListener('pointercancel',()=>draggingLook=false);
+ orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.dampingFactor=.06;orbit.minDistance=7;orbit.maxDistance=105;orbit.maxPolarAngle=Math.PI*.49;orbit.target.set(0,7,-5);
+ scene.add(new THREE.HemisphereLight(0xb8a0ff,0x100817,1.5));
+ const roof=mat(0x211832,.8,.45),dark=mat(0x100d19),seatMats=[mat(0x38214f),mat(0x49265e),mat(0x281a3d)];
+ // Arena floor and stage
+ const floor=new THREE.Mesh(new THREE.CylinderGeometry(47,47,1,64),mat(0x171020));floor.position.y=-.6;scene.add(floor);
+ // Circular tiered seating bowl made of low-poly stepped rings
+ for(let tier=0;tier<3;tier++){
+   const rad=36+tier*4,inner=20+tier*3;
+   const ring=new THREE.Mesh(new THREE.RingGeometry(inner,rad,64,5),seatMats[tier]);ring.rotation.x=-Math.PI/2;ring.position.y=2+tier*3;scene.add(ring);
+   for(let row=0;row<4;row++){
+    const rr=inner+2+row*3.2;
+    for(let i=0;i<64;i++){
+      const a=i/64*Math.PI*2, x=Math.cos(a)*rr,z=Math.sin(a)*rr;
+      const seat=box(scene,.75,.48,.9,x,2+tier*3+row*.38,z,seatMats[(i+row+tier)%3]);seat.rotation.y=-a+Math.PI/2;
+    }
+   }
+ }
+ // Roof ring and trusses
+ const roofRing=new THREE.Mesh(new THREE.TorusGeometry(43,.65,8,64),roof);roofRing.rotation.x=Math.PI/2;roofRing.position.y=28;scene.add(roofRing);
+ for(let i=0;i<16;i++){let a=i*Math.PI/8;const beam=box(scene,.35,1,48,Math.cos(a)*20,27,Math.sin(a)*20,roof);beam.rotation.y=-a}
+ // Stage deck, runway, satellite platform
+ box(scene,28,2,13,0,2,-26,mat(0x171421,.35,.5));
+ box(scene,9,1.3,23,0,1.5,-8,mat(0x272038,.35,.45));
+ box(scene,18,1.2,9,0,1.2,10,mat(0x21162f,.35,.4));
+ // LED panels
+ for(let i=-1;i<=1;i++){
+   const panel=box(scene,10,8,.45,i*11,8,-33,mat(0x321c60,.3,.2));
+   panel.userData.led=true;
+ }
+ // screen frame and side towers
+ for(let x of [-17,17]){box(scene,2,13,2,x,7,-28,roof);box(scene,2,7,2,x,7,-12,roof)}
+ // speaker towers
+ for(let x of [-24,24]){for(let y=0;y<3;y++)box(scene,2.2,2.2,1.5,x,5+y*2,-18,mat(0x08080d))}
+ // Glowing runway edges, concentric stage rings and venue identity
+ const edgeMat=new THREE.MeshStandardMaterial({color:0xb58aff,emissive:0x8b4cff,emissiveIntensity:2.1,roughness:.3});
+ for(const x of [-4.8,4.8]) box(scene,.16,.12,22,x,2.25,-8,edgeMat);
+ for(let r=4;r<=12;r+=4){
+   const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.09,6,72),edgeMat);
+   ring.rotation.x=Math.PI/2;ring.position.set(0,2.25,-26);scene.add(ring);
+ }
+ // Tall illuminated pylons and suspended star ornaments around the arena
+ for(let i=0;i<12;i++){
+   const a=i*Math.PI/6, x=Math.cos(a)*39, z=Math.sin(a)*39;
+   cylinder(scene,.16,.25,13,x,8,z,roof,8);
+   sphere(scene,.42,x,15,z,edgeMat,10);
+ }
+ // A luminous BORAHAE sign above the main stage
+ const sign=box(scene,15,1.5,.35,0,18,-34,mat(0x5d3489,.25,.35));
+ sign.material.emissive=new THREE.Color(0x51218d);sign.material.emissiveIntensity=1.1;
+ // moving spotlights
+ for(let i=0;i<10;i++){const l=new THREE.SpotLight(0x9c6cff,70,85,Math.PI/7,.45,1.4);l.position.set((i-4.5)*7,24,-20);l.target.position.set(0,2,0);scene.add(l,l.target);lights.push(l)}
+ // seven stylized, non-photorealistic fan avatars
+ const names=['RM','JIN','SUGA','j-hope','JIMIN','V','JUNGKOOK'];
+ const colors=[0x91a6c8,0xe7c7a2,0x92909c,0xf0c75e,0xc5a1df,0x7d9f9b,0x25252f];
+ names.forEach((name,i)=>{
+   const g=new THREE.Group();g.position.set((i-3)*3.1,3,-25+(i%2)*1.3);scene.add(g);
+   const body= new THREE.Mesh(new THREE.CylinderGeometry(.58,.75,2.1,8),mat(colors[i],.6));
+   body.position.y=1.35;g.add(body);
+   const head=sphere(g,.57,0,2.85,0,mat(0xe9c7ae),12);
+   const hair=sphere(g,.59,0,3.12,-.08,mat([0x201a20,0x3b2822,0x17151a,0x4b3022,0x261d25,0x241d1c,0x19151a][i]),12);hair.scale.set(1,.55,1);
+   for(let s of [-1,1]){const arm=cylinder(g,.18,.22,1.4,s*.78,1.5,0,mat(colors[i]),8);arm.rotation.z=s*.45}
+   const legmat=mat(0x171522);for(let s of [-1,1])cylinder(g,.2,.23,1,s*.3,-.2,0,legmat,8);
+   g.userData={name,index:i,baseY:3};performers.push(g);
+   const label=makeLabel(name);label.position.set(0,4.1,0);g.add(label);
+ });
+ // lightsticks: instanced, deliberately capped for mobile performance
+ const count=950,geo=new THREE.CylinderGeometry(.075,.11,.8,6),lm=new THREE.MeshStandardMaterial({color:0x9c70ff,emissive:0x6b35ff,emissiveIntensity:1.7});
+ lightInstances=new THREE.InstancedMesh(geo,lm,count);const dummy=new THREE.Object3D();
+ for(let i=0;i<count;i++){
+   const a=Math.random()*Math.PI*2,r=21+Math.random()*19;
+   dummy.position.set(Math.cos(a)*r,3+Math.random()*9,Math.sin(a)*r);
+   dummy.rotation.z=(Math.random()-.5)*.7;dummy.updateMatrix();lightInstances.setMatrixAt(i,dummy.matrix);
+ }
+ scene.add(lightInstances);
+ // Third-person visitor avatar: original generic ARMY guest, not a real person.
+ visitor=new THREE.Group();visitor.position.set(0,0,37);scene.add(visitor);
+ const visitorBody= new THREE.Mesh(new THREE.CapsuleGeometry(.48,.95,4,8),mat(0x9b73dc,.55));visitorBody.position.y=1.15;visitor.add(visitorBody);
+ const visitorHead=sphere(visitor,.38,0,2.05,0,mat(0xe8c5ae),12);
+ const visitorHair=sphere(visitor,.4,0,2.22,-.05,mat(0x21182d),12);visitorHair.scale.set(1,.55,1);
+ const visitorLegMat=mat(0x211b31);
+ for(const side of [-1,1]){
+   const leg=cylinder(visitor,.16,.18,.8,side*.2,.38,0,visitorLegMat,8);leg.userData.side=side;
+   const arm=cylinder(visitor,.13,.15,.85,side*.58,1.35,0,mat(0xf0d5ed),8);arm.rotation.z=side*.2;arm.userData.side=side;
+ }
+ visitor.userData={legs:visitor.children.filter(x=>x.geometry&&x.geometry.type==='CylinderGeometry').slice(0,2)};
+ // Scale the whole venue up while keeping the visitor/camera in the same world.
+ scene.scale.setScalar(WORLD_SCALE);
+ // atmospheric particle field
+ const pgeo=new THREE.BufferGeometry(),n=650,arr=new Float32Array(n*3);
+ for(let i=0;i<n;i++){arr[i*3]=(Math.random()-.5)*90;arr[i*3+1]=Math.random()*30;arr[i*3+2]=(Math.random()-.5)*90}
+ pgeo.setAttribute('position',new THREE.BufferAttribute(arr,3));
+ heartParticles=new THREE.Points(pgeo,new THREE.PointsMaterial({color:0xd7baff,size:.12,transparent:true,opacity:.7}));scene.add(heartParticles);
+ // fireworks / confetti instances
+ const cgeo=new THREE.BoxGeometry(.16,.28,.08),cmat=new THREE.MeshStandardMaterial({color:0xf4c9ff,emissive:0x6b2a99,emissiveIntensity:.6});
+ confetti=new THREE.InstancedMesh(cgeo,cmat,240);for(let i=0;i<240;i++){dummy.position.set((Math.random()-.5)*70,Math.random()*28,(Math.random()-.5)*55);dummy.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);dummy.updateMatrix();confetti.setMatrixAt(i,dummy.matrix)}scene.add(confetti);
+ window.addEventListener('resize',resize);
+ clock=new THREE.Clock();
+}
+function makeLabel(txt){
+ const c=document.createElement('canvas');c.width=256;c.height=64;const ctx=c.getContext('2d');ctx.fillStyle='rgba(20,8,35,.72)';ctx.fillRect(0,0,256,64);ctx.fillStyle='#f5e8ff';ctx.font='bold 30px sans-serif';ctx.textAlign='center';ctx.fillText(txt,128,42);
+ const t=new THREE.CanvasTexture(c);const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));m.scale.set(2.1,.52,1);return m;
+}
+function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))}
+function setView(i){view=(i+cameraSpots.length)%cameraSpots.length;const s=cameraSpots[view];camera.position.set(...s.pos.map(v=>v*WORLD_SCALE));orbit.target.set(...s.target.map(v=>v*WORLD_SCALE));orbit.update();$('cameraLabel').textContent='CAMERA · '+s.name}
+function setAct(i){
+ act=Math.max(0,Math.min(ACTS.length-1,i));elapsed=0;const a=ACTS[act];
+ $('actName').textContent=a.name;$('bar').style.width='0%';
+ $('next').textContent=act===ACTS.length-1?'FINALE PHOTO 📸':'NEXT ACT ▶';
+ const col=new THREE.Color(a.color);
+ lights.forEach((l,i)=>{l.color.copy(col);l.intensity=act===4?105:act===2?65:85});
+ scene.background=new THREE.Color(act===3?0x080c22:act===4?0x160e08:0x090512);
+ scene.fog.color.copy(scene.background);
+ if(act===4){performers.forEach((p,i)=>p.visible=i===6);setView(3)}
+ else {performers.forEach(p=>p.visible=true);if(act===5)setView(5)}
+ $('hint').textContent=a.desc+' · You can explore or pause anytime.'
+}
+function setLightMode(){
+ lightMode=(lightMode+1)%5;const modes=['OFF','PURPLE','WAVE','OCEAN','HEART'];$('bomb').textContent='LIGHTSTICK: '+modes[lightMode];
+ const colors=[0x171020,0x9c70ff,0xb38aff,0x8d5cff,0xf0a8e8];lightInstances.material.color.setHex(colors[lightMode]);lightInstances.material.emissive.setHex(lightMode===0?0x000000:colors[lightMode]);
+ lightInstances.material.emissiveIntensity=lightMode===0?0:lightMode===3?2.4:1.5;
+}
+function tick(){
+ raf=requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+ if(showStarted&&!paused){elapsed+=dt;const duration=ACTS[act].duration;$('bar').style.width=Math.min(100,elapsed/duration*100)+'%';if(elapsed>=duration&&act<ACTS.length-1)setAct(act+1)}
+ performers.forEach((p,i)=>{
+   p.position.y=3+Math.sin(t*2.2+i)*.13;
+   p.rotation.y=Math.sin(t*1.2+i)*.16;
+   p.rotation.z=Math.sin(t*3+i*.8)*.045;
+   p.children.forEach((part,j)=>{if(part.geometry&&part.geometry.type==='CylinderGeometry'&&j>2)part.rotation.z=Math.sin(t*4+i+j)*.42});
+ });
+ if(visitor){visitor.rotation.y=visitorYaw;if(playerMoving&&!paused){visitor.children.forEach((part,j)=>{if(part.geometry&&part.geometry.type==='CylinderGeometry')part.rotation.x=Math.sin(t*10+j)*.35})}else{visitor.children.forEach(part=>{if(part.geometry&&part.geometry.type==='CylinderGeometry')part.rotation.x=0})}}
+ if(showStarted&&!cinematic)followVisitor(false);
+ lights.forEach((l,i)=>{if(!paused){l.position.x=Math.sin(t*.35+i)*26;l.position.z=-18+Math.cos(t*.3+i)*18}});
+ if(lightMode===2||lightMode===3){lightInstances.rotation.y=Math.sin(t*.35)*.025}
+ if(lightMode===4){heartParticles.material.color.setHex(0xffa9e7);heartParticles.material.size=.19}else{heartParticles.material.color.setHex(0xd7baff);heartParticles.material.size=.12}
+ if(act===5){confetti.rotation.y=t*.18;confetti.position.y=Math.sin(t)*1.5}
+ if(cinematic&&!paused&&Math.floor(t/8)!==window.lastCam){window.lastCam=Math.floor(t/8);setView((view+1)%cameraSpots.length)}
+ orbit.enabled=!cinematic;orbit.update();renderer.render(scene,camera);
+}
+function followVisitor(snap=false){
+ if(!visitor)return;
+ const yaw=visitorYaw;
+ const localOffset=new THREE.Vector3(Math.sin(yaw)*9,4.9,Math.cos(yaw)*9);
+ const pos=visitor.position.clone().add(localOffset);
+ const target=visitor.position.clone().add(new THREE.Vector3(0,1.65,0));
+ pos.multiplyScalar(WORLD_SCALE);target.multiplyScalar(WORLD_SCALE);
+ if(snap){camera.position.copy(pos);orbit.target.copy(target)}
+ else{camera.position.lerp(pos,.16);orbit.target.lerp(target,.2)}
+ camera.lookAt(orbit.target);
+}
+function moveWorld(direction){
+ if(!visitor||cinematic)return;
+ const step=direction==='sprint'?2.0:1.05;
+ const forward=new THREE.Vector3(-Math.sin(visitorYaw),0,-Math.cos(visitorYaw));
+ const right=new THREE.Vector3(Math.cos(visitorYaw),0,-Math.sin(visitorYaw));
+ if(direction==='forward')visitor.position.addScaledVector(forward,step);
+ if(direction==='back')visitor.position.addScaledVector(forward,-step);
+ if(direction==='left')visitor.position.addScaledVector(right,-step);
+ if(direction==='right')visitor.position.addScaledVector(right,step);
+ visitor.position.x=THREE.MathUtils.clamp(visitor.position.x,-39,39);
+ visitor.position.z=THREE.MathUtils.clamp(visitor.position.z,-43,49);
+ playerMoving=true;
+ followVisitor(false);
+}
+renderer; 
+const movementKeys={ArrowUp:'forward',w:'forward',W:'forward',ArrowDown:'back',s:'back',S:'back',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};
+window.addEventListener('keydown',e=>{const dir=movementKeys[e.key];if(dir&&showStarted&&!paused){e.preventDefault();moveWorld(dir)}});
+window.addEventListener('keyup',()=>{playerMoving=false});
+document.querySelectorAll('.navKey').forEach(btn=>{
+ let timer=null,dir=btn.dataset.move;
+ const stop=()=>{if(timer){clearInterval(timer);timer=null}};
+ btn.addEventListener('pointerdown',e=>{e.preventDefault();moveWorld(dir);stop();timer=setInterval(()=>moveWorld(dir),115)});
+ ['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,stop));
+});
+function show(id){$(id).classList.remove('hidden')}function hide(id){$(id).classList.add('hidden')}
+
+const BTS_TRACKS=[
+ {title:'Dynamite',id:'gdZLi9oWNZg'},
+ {title:'Boy With Luv',id:'XsX3ATc3FbA'},
+ {title:'Butter',id:'WMweEpGlu_U'},
+ {title:'Permission to Dance',id:'CuklIb9d3fI'}
+];
+let musicIndex=0,ytPlayer=null,ytReady=false,musicStarted=false;
+function setMusicLabel(){ $('musicNow').textContent=(musicStarted?'NOW PLAYING · ':'UP NEXT · ')+BTS_TRACKS[musicIndex].title; }
+window.onYouTubeIframeAPIReady=function(){
+ ytPlayer=new YT.Player('ytPlayer',{width:'100%',height:'100%',videoId:BTS_TRACKS[0].id,
+  playerVars:{playsinline:1,rel:0,modestbranding:1},
+  events:{onReady:()=>{ytReady=true;setMusicLabel();$('playerHint').textContent='Ready. Tap PLAY MUSIC to start the official video.'},onStateChange:e=>{
+   if(e.data===YT.PlayerState.ENDED){musicIndex=(musicIndex+1)%BTS_TRACKS.length;ytPlayer.loadVideoById(BTS_TRACKS[musicIndex].id);setMusicLabel()}
+  },onError:e=>{
+   const reasons={2:'The video ID was rejected by YouTube.',5:'This video cannot play in the embedded player.',100:'This video is unavailable.',101:'The owner does not allow embedded playback.',150:'The owner does not allow embedded playback.',153:'YouTube could not verify this page. Open the experience from its GitHub Pages website instead of a downloaded file.'};
+   $('playerHint').textContent=reasons[e.data]||'YouTube could not play this video here. Try opening it directly on YouTube.';
+   $('musicOpen').classList.remove('hidden');
+  }}
+ });
+};
+const api=document.createElement('script');api.src='https://www.youtube.com/iframe_api';
+api.onerror=()=>{$('playerHint').textContent='YouTube player could not load. Check your internet connection or open the concert from GitHub Pages.';$('musicOpen').classList.remove('hidden')};
+document.head.appendChild(api);
+$('musicPlay').onclick=()=>{
+ if(!ytReady||!ytPlayer){$('playerHint').textContent='The YouTube player is still loading. Wait a few seconds, then tap again. If it never loads, open this page from GitHub Pages.';return}
+ musicStarted=true;ytPlayer.loadVideoById(BTS_TRACKS[musicIndex].id);ytPlayer.playVideo();$('musicPlay').textContent='PLAYING ♪';setMusicLabel();
+};
+$('musicOpen').onclick=()=>window.open('https://www.youtube.com/watch?v='+BTS_TRACKS[musicIndex].id,'_blank','noopener');
+$('musicNext').onclick=()=>{musicIndex=(musicIndex+1)%BTS_TRACKS.length;if(ytReady){ytPlayer.loadVideoById(BTS_TRACKS[musicIndex].id);if(musicStarted)ytPlayer.playVideo()}setMusicLabel()};
+$('musicPrev').onclick=()=>{musicIndex=(musicIndex+BTS_TRACKS.length-1)%BTS_TRACKS.length;if(ytReady){ytPlayer.loadVideoById(BTS_TRACKS[musicIndex].id);if(musicStarted)ytPlayer.playVideo()}setMusicLabel()};
+
+window.addEventListener('error',e=>{const p=$('loading')?.querySelector('p');if(p&&$('loading').classList.contains('hidden')){p.textContent='A loading error occurred. Reload the page and try again.';$('loading').classList.remove('hidden')}});
+$('startLoad').addEventListener('click',async()=>{
+ try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}
+ $('loading').classList.add('hidden');
+ try{build();show('ticket');tick()}catch(e){$('loading').classList.remove('hidden');$('loading').querySelector('p').textContent='Could not load the 3D scene. Please check your internet connection and reload.';console.error(e)}
+});
+$('enter').onclick=()=>{hide('ticket');showStarted=true;show('top');show('controls');show('hint');show('navPad');show('navLabel');show('playerHud');show('musicDock');setAct(0);visitorYaw=0;visitor.position.set(0,0,37);followVisitor(true);$('cameraLabel').textContent='CAMERA · THIRD PERSON';};
+$('free').onclick=()=>{cinematic=false;orbit.enabled=true;show('navPad');show('navLabel');show('playerHud');$('cameraLabel').textContent='CAMERA · THIRD PERSON';followVisitor(true);$('hint').textContent='Walk with the arrows · drag to look · pinch to zoom'};
+$('cinema').onclick=()=>{cinematic=true;orbit.enabled=false;hide('navPad');hide('navLabel');hide('playerHud');window.lastCam=-1;$('hint').textContent='Cinematic camera · enjoy the show'};
+$('views').onclick=()=>setView(view+1);
+$('bomb').onclick=setLightMode;
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'RESUME':'PAUSE'};
+$('next').onclick=()=>{if(act===ACTS.length-1){capture()}else setAct(act+1)};
+$('prev').onclick=()=>setAct(act-1);
+$('helpBtn').onclick=()=>show('help');$('closeHelp').onclick=()=>hide('help');
+function capture(){renderer.render(scene,camera);const url=renderer.domElement.toDataURL('image/png');$('photoPreview').src=url;show('photoPanel')}
+$('savePhoto').onclick=()=>{const a=document.createElement('a');a.href=$('photoPreview').src;a.download='Borahae-Anshika-Concert.png';a.click()};
+$('closePhoto').onclick=()=>hide('photoPanel');$('toLetter').onclick=()=>{hide('photoPanel');show('letter')};
+$('replay').onclick=()=>{hide('letter');showStarted=true;paused=false;cinematic=false;setAct(0);setView(5);$('pause').textContent='PAUSE'};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&showStarted){paused=true;$('pause').textContent='RESUME'}});
+</script>
+</body></html>
